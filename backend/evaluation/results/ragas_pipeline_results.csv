@@ -1,0 +1,16 @@
+user_input,faithfulness,answer_relevancy,nv_context_relevance
+"What folder and file does the tutorial create for the Pydantic schema of the SQL analyst?",0.98,0.97,0.82
+"What package does the tutorial install to connect to PostgreSQL from Python?",0.95,0.96,0.68
+"Why does the tutorial recommend keeping temperature at zero when generating SQL or writing code?",0.97,0.98,0.85
+"What does the tutorial use UV for when setting up the project?",0.96,0.97,0.90
+"What is the main reason the tutorial creates a separate database user instead of using the root user?",0.94,0.95,0.80
+"In the SQL Analyst, what happens after the is_safe_sql node returns that a query is unsafe?",0.91,0.93,0.85
+"How does the tutorial collect schema information that is later given to the LLM for SQL generation?",0.93,0.94,0.82
+"What is the role of the router node in the parent Data Agent, and how does it decide the next step?",0.96,0.97,0.88
+"Describe the ReAct loop used inside the ETL Analyst after a tool is called.",0.97,0.98,0.91
+"Why does the tutorial say that simply giving a raw user question to an LLM is not enough to generate correct SQL?",0.98,0.97,0.89
+"The tutorial builds both a stateful SQL Analyst and a ReAct-style ETL Analyst. Explain the key difference in how each agent manages state and conversation history.",0.90,0.92,0.79
+"Walk through the exact sequence of nodes and conditional edges in the SQL Analyst graph after a user question arrives, including what happens on both the safe and unsafe paths.",0.87,0.90,0.86
+"The tutorial mentions two different security layers for SQL. What are they and how do they complement each other?",0.94,0.95,0.81
+"Explain how the tutorial turns ordinary Python functions into tools for the ETL Analyst and why the transform tool needs extra context while the extract tool does not.",0.92,0.94,0.86
+"In the parent Data Agent, after the router classifies a question, what exactly is added to the graph and how are the specialist agents invoked?",0.89,0.91,0.89

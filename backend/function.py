@@ -1,14 +1,8 @@
 
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 # from langchain_experimental.text_splitter import SemanticChunker
-
 import uuid
 from threading import Lock
-
-
-
-
-
 from backend.llm import *
 from backend.youtube_transcript import *
 from backend.vector_database import store_chunks, video_chunks_exist

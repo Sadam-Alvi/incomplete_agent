@@ -1,23 +1,20 @@
-
 import json
 import requests
-from ragas.embeddings import LangchainEmbeddingsWrapper
 from pathlib import Path
 from dotenv import load_dotenv
 from datasets import Dataset
-from ragas import evaluate
+from ragas import evaluate, EvaluationDataset
 from ragas.metrics import (
-    faithfulness,
-    answer_relevancy,
-    context_precision,
-    context_recall,
-    answer_correctness
+    Faithfulness,
+    ResponseRelevancy,  # Replaces answer_relevancy in v0.2+
+    ContextRelevance,   # Singular 'ContextRelevance' in v0.2+
 )
-# from langchain_groq import ChatGroq
 from langchain_openrouter import ChatOpenRouter
 from light_embed import TextEmbedding
 from langchain_core.embeddings import Embeddings
 from ragas.llms import LangchainLLMWrapper
+from ragas.embeddings import LangchainEmbeddingsWrapper
+from ragas.run_config import RunConfig
 
 # ==========================================
 # 1. CONFIGURATION
@@ -25,28 +22,24 @@ from ragas.llms import LangchainLLMWrapper
 
 load_dotenv()
 
+# Use temperature=0 for consistent evaluation judging
 model = ChatOpenRouter(
     model="nvidia/nemotron-3-ultra-550b-a55b:free",
-    temperature=0.8,
+    temperature=0,
 )
 llm = LangchainLLMWrapper(model)
-API_URL = "http://localhost:8000"
-TEST_FILE = Path(__file__).parent / "test.json"
 
-POLL_INTERVAL = 1.5
-MAX_WAIT_SECONDS = 180
+API_URL = "http://localhost:8000"
+TEST_FILE = Path(__file__).parent / "rag_pipeline_golden_dataset.json"
 
 # ==========================================
 # 2. EVALUATION MODELS
 # ==========================================
-'''`light_embed has no attribute embed documents` thats why using this class'''
+
 class RagasEmbeddings(Embeddings):
     def __init__(self):
         self.model_name = "onnx-models/all-MiniLM-L6-v2-onnx"
-        self.encoder = TextEmbedding(
-            model_name_or_path=self.model_name
-        )
-        # Required by Ragas usage tracking/metadata
+        self.encoder = TextEmbedding(model_name_or_path=self.model_name)
         self.model = self.model_name
 
     def embed_documents(self, texts: list[str]) -> list[list[float]]:
@@ -60,11 +53,8 @@ class RagasEmbeddings(Embeddings):
         return self.embed_documents([text])[0]
 
 
-# Initialize and wrap for RAGAS
 embedding_object = RagasEmbeddings()
-# Wrapping it with with ragas wrapper so that it can be used with ragas
 embeddings = LangchainEmbeddingsWrapper(embedding_object)
-
 
 # ==========================================
 # 3. LOAD TEST CASES
@@ -72,7 +62,6 @@ embeddings = LangchainEmbeddingsWrapper(embedding_object)
 
 with open(TEST_FILE, "r", encoding="utf-8") as file:
     test_cases = json.load(file)
-
 
 # ==========================================
 # 4. API HELPER FUNCTIONS
@@ -84,7 +73,7 @@ def ask_question(url, question):
         json={
             "url": url,
             "question": question,
-            'session_id': '1234'
+            "session_id": "1234"
         },
         timeout=60
     )
@@ -101,7 +90,6 @@ def ask_question(url, question):
 
     return answer, contexts
 
-
 # ==========================================
 # 5. RUN TEST CASES
 # ==========================================
@@ -110,21 +98,19 @@ rows = []
 
 for number, case in enumerate(test_cases, start=1):
     url = case["url"]
-    question = case["question"]
-    ground_truth = case["ground_truth"]
+    question = case["user_input"]
+    ground_truth = case["reference"]
 
     print(f"\nTest {number}/{len(test_cases)}: {question}")
 
     try:
         answer, contexts = ask_question(url, question)
-       
         rows.append({
-            "user_input": question,       # Ragas v0.2+ uses user_input instead of question
-            "response": answer,           # Ragas v0.2+ uses response instead of answer
-            "retrieved_contexts": contexts,# Ragas v0.2+ uses retrieved_contexts instead of contexts
-            "reference": ground_truth     # Ragas v0.2+ uses reference instead of ground_truth
+            "user_input": question,
+            "response": answer,
+            "retrieved_contexts": contexts,
+            "reference": ground_truth
         })
-
         print("Answer received successfully")
 
     except Exception as error:
@@ -143,45 +129,41 @@ for number, case in enumerate(test_cases, start=1):
 if not rows:
     raise RuntimeError("No test cases were processed")
 
-# Exclude failed API calls from metric calculations.
 valid_rows = [
     row for row in rows
     if row["response"] and row["retrieved_contexts"]
 ]
 
 if not valid_rows:
-    raise RuntimeError(
-        "No successful test cases with answers and contexts"
-    )
+    raise RuntimeError("No successful test cases with answers and contexts")
 
-dataset = Dataset.from_list(valid_rows)
+# EvaluationDataset.from_list is the native Ragas v0.2+ format (Dataset also works)
+eval_dataset = EvaluationDataset.from_list(valid_rows)
 
-# Define metrics array
+# Instantiate metric classes directly with only the models each metric requires
 metrics = [
-    faithfulness,
-    answer_relevancy,
-    context_precision,
-    context_recall,
-    answer_correctness,
+    Faithfulness(llm=llm),
+    ResponseRelevancy(llm=llm, embeddings=embeddings),
+    ContextRelevance(llm=llm),
 ]
 
-# Correct Ragas 0.2+ syntax: Init metrics with LLM and Embeddings first
-for metric in metrics:
-    metric.llm = llm
-    metric.embeddings = embeddings
+# Optional: OpenRouter free-tier models often have strict rate limits.
+# Adjust max_workers (e.g., 1 or 2) if you hit HTTP 429 rate-limit errors.
+run_config = RunConfig(max_workers=2, timeout=10)
 
 results = evaluate(
-    dataset=dataset,
-    batch_size=1,
+    dataset=eval_dataset,
     metrics=metrics,
-    # llm and embeddings are removed from top-level arguments here
+    run_config=run_config,
 )
 
 # ==========================================
 # 7. SAVE RESULTS
 # ==========================================
-results_df = results.to_pandas().round(2)
-results_df.to_csv("ragas_results.csv", index=False)
+
+results_df = results.to_pandas()
+
+results_df.to_csv(path_or_buf=f"/results/ragas_pipeline_results.csv", index=False, encoding="utf-8-sig")
 
 print("\n========== RAGAS RESULTS ==========")
 print(results_df)

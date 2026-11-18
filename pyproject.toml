@@ -8,6 +8,7 @@ dependencies = [
     "langchain-community>=0.3.0",
     "langchain-core>=0.3.0",
     "langchain-groq>=0.3.0",
+    "langchain-openrouter>=0.2.9",
     "langchain-text-splitters>=0.3.0",
     "numpy>=2.5.4",
     "pinecone>=10.2.0",

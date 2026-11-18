@@ -1,0 +1,113 @@
+question,response,reference,faithfulness,answer_relevancy,answer_correctness
+"What is the purpose of the is_safe_sql node and how does the LLM-as-a-judge work?","The is_safe_sql node is used to decide whether a given SQL statement is safe to run—it must be a read-only query that does not insert, update, delete, or change the database schema. The node simply classifies the query as “safe” or “unsafe”; if it is safe, the system proceeds to execute it against the database, otherwise it blocks execution.
+
+The LLM-as-a-judge works by loading a language model (the “judge”) with a structured-output schema (the Jud schema). The query is passed to this model, which returns a structured verdict (safe/unsafe) together with explanatory comments. The surrounding code then uses that verdict to either run the query or return a response such as “generated SQL query was deemed unsafe to execute” along with the judge’s reason. This mechanism provides a programmable safety check before any database operation is performed.","The is_safe_sql node uses an LLM-as-a-judge to decide whether a generated SQL query is safe. The judge is instructed that the query must only be used for data retrieval and must not contain any modifying commands such as INSERT, UPDATE, DELETE or any command that changes the database structure.",0.95,0.96,0.93
+"How is the database schema information collected and provided as context to the SQL generation node?","In the video the schema is collected by querying the database itself. First a cursor is created from the PostgreSQL connection, then a query is run to list the tables in the chosen schema (the public schema in the example). The result is stored in a variable (e.g., schema_info_context). A second query (SELECT column_name, data_type FROM information_schema.columns ...) is then executed to fetch each table’s column names and data types. The column metadata is added to the same variable. Sample/dummy data is also collected. The final schema_info object therefore contains the list of tables and their column definitions, and this object is passed as the context input to the SQL-generation node so the LLM can produce queries that match the actual database structure.","A PostgreSQL cursor is used to first fetch all table names from the public schema, then for each table the column names and data types are retrieved. Sample data is also collected. Everything is concatenated into a single schema_info_context string that is later injected into the SQL generation prompt.",0.92,0.94,0.90
+"Explain the overall architecture of the Data Agent and how the router decides between SQL Analyst and ETL Analyst.","The Data Agent is built as a directed graph of specialised nodes wired together with a router that acts as the decision-maker.
+
+Main components:
+- Router node (LLM router): Receives the user’s natural-language request, runs a small LLM that classifies the request, and returns the name of the analyst that should handle it (SQL Analyst or ETL Analyst).
+- SQL Analyst node: Generates a SQL statement that answers the request using the database-schema context.
+- ETL Analyst node: Handles extract/transform/load style tasks (e.g., extract data from an API and save it as CSV).
+- Conditional edges: Connect the router’s output to the appropriate analyst node based on the decision (SQL or ETL).
+
+How the router decides:
+1. The user query is passed to the router node.
+2. Inside the router a language model is invoked with a router schema that defines the possible outputs (SQL or ETL).
+3. The model returns the appropriate analyst label.
+4. The graph’s conditional edge reads that label and forwards the request to the matching analyst node.
+
+Thus the overall architecture is a router-driven graph where the router’s LLM-based judgment determines whether the request is handled by the SQL Analyst or the ETL Analyst.","The parent Data Agent contains a router node that classifies the incoming user question. Analytical questions that need to query the existing database are routed to the SQL Analyst. Questions that involve extracting data from APIs, transforming data, or saving files are routed to the ETL (React) Analyst.",0.97,0.98,0.95
+"How does the React / tool-calling agent work inside the ETL Analyst?","In the ETL Analyst the reasoning is driven by a React-style tool-calling loop:
+
+1. LLM with tool access – The ETL Analyst node contains a single LLM that is wired to the toolbox (extract, transform, load, etc.). Because the LLM knows the toolbox, it can decide to invoke any of those tools.
+2. First tool call – When the user request reaches the ETL Analyst, the LLM generates a tool-call and the graph makes the corresponding tool call. The tool’s output is returned as a tool-result.
+3. React loop (reason-act-repeat):
+   - Reason: After each tool result the LLM receives the result and decides whether it now has enough information.
+   - Act: If more data is needed, it issues another tool-call.
+   - Repeat: The loop continues until the LLM signals that the task is complete.
+4. Conditional edge – If a tool call was made → go back to the tool node; if no further tool call is needed → go to the end node.
+5. State aggregation – Each tool result is appended to a main list so the LLM can build a multi-step plan.
+6. Termination – When the LLM judges it has all required context, the loop exits and the final response is returned.
+
+This implements the classic React / tool-calling agent pattern.","The ETL Analyst is implemented as a classic ReAct agent. The LLM decides which tool to call, the tool node executes the tool, the result is appended to the message history, and the loop continues until the LLM decides it has enough information to produce the final answer.",0.96,0.97,0.94
+"What is the role of Pydantic BaseModel schemas in this LangGraph project?","In the LangGraph project the Pydantic BaseModel schemas are used to define the structured state that each agent node expects and returns.
+
+- Typed definition of the agent’s data – A class that inherits from BaseModel (e.g., AgentState, ETLAgentSchema) lists the fields the agent works with (messages, route_response, etc.).
+- Input validation – When the graph passes data to a node, Pydantic automatically checks that the supplied values match the declared types and raises an error if they do not.
+- Serialization / deserialization – The schemas provide model_dump() methods that convert the state into a plain dictionary.
+- Safety / risk reduction – By enforcing a strict schema, the agents avoid ambiguous or malformed inputs.
+
+So Pydantic BaseModel schemas act as the contract for the data that flows through the LangGraph nodes, ensuring type-safe, validated, and easily serializable state.","Pydantic BaseModel schemas define the structure of the state that flows through the graph. They provide type safety and validation for fields such as messages, curated_question, generated SQL, safety flags, route decisions, and final answers.",0.93,0.95,0.91
+"How is the SQL Analyst graph built with nodes and conditional edges?","The SQL Analyst graph is assembled by:
+
+1. Creating the graph object.
+2. Adding individual nodes (curate_question, generate_sql / is_safe_sql, execute_sql, cancelled_sql, represent_final_answer). The exact node names are important for debugging.
+3. Connecting the nodes with conditional edges. After the safety check:
+   - If the query is safe → go to execute_sql → then represent_final_answer.
+   - If the query is unsafe → go to cancelled_sql → then end.
+4. Compiling the graph so it can be executed.
+5. The final representation node receives the execution result and the curated question, formats a natural-language summary, and terminates the graph.
+
+The conditional-edge structure after the safety check is the key mechanism that routes safe queries to execution and unsafe queries to cancellation.","The SQL Analyst graph contains nodes for curating the question, generating SQL, checking safety, executing the query, cancelling unsafe queries, and generating the final natural language answer. A conditional edge after the safety check routes to either execute_sql or cancelled_sql.",0.88,0.90,0.82
+"What tools are created for the ETL Analyst and how do extract and transform work?","Tools created for the ETL Analyst:
+
+1. extract tool – A Python function that calls an external URL, fetches the raw data (e.g., Pokémon data), and writes it to a CSV. The function is registered as a tool so the LLM can invoke it.
+2. transform / transform_load tool – A function that receives the extracted file path, output folder and output format. It reads the CSV, performs the required data cleaning/reshaping, and writes the transformed result. This function is converted into a tool using a decorator.
+
+How they work:
+- The LLM calls the extract tool → data is fetched and saved as CSV.
+- The LLM then calls the transform tool, passing the necessary context (input path, output folder, format).
+- The transform tool reads the CSV, applies the transformations, and writes the final output.
+
+The extract tool is simple (no LLM needed inside it), while the transform tool is more complex because it requires additional context.","The ETL Analyst has two main tools: an extract tool that fetches data from an API and saves it as CSV, and a transform_load tool that reads the CSV, uses context to generate pandas transformation code, and writes the transformed output.",0.94,0.95,0.90
+"Why is context engineering important when generating SQL queries with an LLM?","Context engineering is critical because an LLM can only write a correct SQL statement if it is given the database’s context — schema name, table names, column names, data types, and sample data.
+
+When that information is supplied, the model can produce a valid query such as SELECT COUNT(*) FROM orders WHERE created_at >= ….  
+If the context is missing, the generated query references non-existent tables or columns and becomes “literally garbage” that will fail on the target database.
+
+Therefore context engineering:
+1. Gives the LLM the structural details it needs to form a syntactically and semantically valid SQL statement.
+2. Prevents garbage-in, garbage-out results.
+3. Enables the generated query to pass validation checks before being executed.
+
+Without proper context the LLM cannot reliably generate usable SQL.","Without proper context (schema, table names, column names, data types and sample data), the LLM generates incorrect SQL that references non-existent tables or columns. Context engineering supplies the necessary metadata so the generated query is actually executable on the target database.",0.98,0.97,0.96
+"How is the curated question node implemented and why is it needed?","The curated_question node is implemented as a LangGraph node that receives the raw user question, stores (and optionally cleans) it in the graph state under the field curated_question, and returns the entire state so that other values are preserved.
+
+It is needed so that later nodes (SQL generation and final answer representation) can reliably access a clean, consistent version of the user’s original question. By curating and storing the question early, the graph guarantees that the same query is available to every downstream step without having to pass the raw message each time.","The curated_question node takes the raw user question and rewrites it into a cleaner and more precise version. This cleaned version is stored in the state and later used in the SQL generation prompt and the final answer representation node.",0.85,0.88,0.78
+"How does the project handle different model levels (low, medium, high) and temperature settings?","The project defines three logical tiers – low, medium and high – and maps each tier to a concrete LLM:
+
+- low → a small, fast model (e.g. Luna)
+- medium → a mid-size model (e.g. Terra)
+- high → the most capable model (e.g. GPT-5.6)
+
+A utility function (pick_llm) selects the appropriate model. If an invalid level is supplied it raises a ValueError.
+
+Temperature is set when the LLM object is created. Temperature = 0 is the recommended default for coding and SQL generation tasks because it makes the output deterministic. Higher temperatures (e.g. 1) can be used when more creativity is desired.
+
+Thus the project controls both capability (via low/medium/high) and determinism vs creativity (via temperature).","A utility function called pick_llm selects different models based on the required intelligence level (low, medium or high). Temperature is set to 0 for coding and SQL generation tasks to make the output more deterministic and less creative.",0.93,0.94,0.91
+"How is the PostgreSQL connection established and how are credentials handled?","The PostgreSQL connection is established as follows:
+
+1. Load the .env file with load_dotenv() so that credentials become available as environment variables.
+2. Read host, port, user, password and database name using os.environ / os.getenv.
+3. Pass these values to psycopg2.connect (or equivalent) to create the connection and cursor.
+
+Credentials are never hard-coded. They are kept in a .env file (excluded from version control) and accessed only at runtime. The same pattern is used for the OpenAI / Anthropic API keys. This keeps all sensitive information out of the source code.","Database credentials (host, port, user, password, database name) are stored in a .env file and loaded using python-dotenv. The psycopg2 library is used to create the connection and cursor. Hardcoding credentials is avoided.",0.96,0.97,0.94
+"What is the purpose of the final representation node in the SQL Analyst?","After the SQL query is executed, the final representation node takes two pieces of information from the state — the execution result and the curated question — and asks an LLM (usually a low-intelligence model) to produce a clear, natural-language summary.
+
+Its purpose is to turn the raw query result into a user-friendly answer that is framed in the context of the original question. The node builds a prompt containing both the result and the question, invokes the LLM, and returns the generated final answer as the last step of the SQL Analyst graph.","After the SQL query is executed, the representation node takes the curated question and the execution result and asks an LLM to produce a clear, natural-language final answer that is easy for the user to understand.",0.95,0.96,0.93
+"Why does the project use UV instead of regular pip?","The project uses UV because it is significantly faster than the traditional pip package manager. In the video the instructor shows installing UV, checking its version (0.9.11), creating a virtual environment with “uv init”, and adding packages with “uv add”. 
+
+UV is preferred in most new projects for its speed when creating virtual environments and installing dependencies, while still keeping the project isolated from the global Python environment.","UV is used because it is significantly faster than pip. The project creates a virtual environment with 'uv init' and installs packages with 'uv add' to keep dependencies isolated from the global Python environment.",0.60,0.65,0.55
+"What is the overall goal of the Data Agent project?","The overall goal of the Data Agent project is to build an agentic AI system that automates the typical work of a junior data professional. 
+
+Business users often ask in natural language for data to be fetched, SQL queries to be run, or CSV files to be produced. The Data Agent takes these layman requests, decides whether the task should be handled by the SQL Analyst or the ETL Analyst, generates safe queries or transformation code, executes them, and returns clean results. 
+
+The project is designed for beginners, teaches LangGraph, databases, context engineering and agentic patterns, and provides all code and resources for free so learners can build the complete solution themselves.","The project aims to build an agentic AI system that automates the typical work of a junior data professional: taking natural language requests from business users, deciding whether to run SQL or perform ETL, generating safe queries, executing them, and returning clean results.",0.70,0.75,0.70
+"How is chat history handled differently in the SQL Analyst versus the ETL React agent?","The two agents handle chat history differently because of their different designs:
+
+- SQL Analyst (stateful workflow): Uses a rich custom state that contains many dedicated fields such as curated_question, generated SQL, is_safe flag, execution_result, comments, final_answer, etc. Chat history can be maintained inside the messages field of this state, but the primary mechanism is the structured state object that travels through the graph.
+
+- ETL React agent: Only maintains a simple list of messages. Because it is a classic ReAct / tool-calling agent, the entire conversation (user messages, tool calls, tool results, and intermediate reasoning) is kept inside this messages list. No additional custom state fields are required; the ReAct loop manages everything through the message history.
+
+In short, the SQL Analyst relies on a rich typed state, while the ETL agent relies on a plain messages list.","The SQL Analyst uses a rich custom state that includes many fields (curated_question, generated_sql, is_safe, execution_result, etc.). The ETL React agent only maintains a simple list of messages because the ReAct loop manages the entire conversation through tool calls and message history.",0.85,0.80,0.78

@@ -1,0 +1,107 @@
+[
+  {
+    "user_input": "What folder and file does the tutorial create for the Pydantic schema of the SQL analyst?",
+    "reference": "The tutorial creates a folder called models and inside it a file named schema.py for the Pydantic model.",
+    "url": "https://youtu.be/7yOmi4IX-Rs?si=BYjCXqD8MMDIrHmp",
+    "difficulty": "easy",
+    "source_chunk_index": 123
+  },
+  {
+    "user_input": "What package does the tutorial install to connect to PostgreSQL from Python?",
+    "reference": "The tutorial installs the package psychopg2 binary (psycopg2-binary) so it can create a client and run queries against PostgreSQL.",
+    "url": "https://youtu.be/7yOmi4IX-Rs?si=BYjCXqD8MMDIrHmp",
+    "difficulty": "easy",
+    "source_chunk_index": 201
+  },
+  {
+    "user_input": "Why does the tutorial recommend keeping temperature at zero when generating SQL or writing code?",
+    "reference": "Temperature zero is recommended for coding-level tasks because higher temperature allows the model to pick lower-probability tokens and increases creativity, which is undesirable when precise code or SQL is needed.",
+    "url": "https://youtu.be/7yOmi4IX-Rs?si=BYjCXqD8MMDIrHmp",
+    "difficulty": "easy",
+    "source_chunk_index": 147
+  },
+  {
+    "user_input": "What does the tutorial use UV for when setting up the project?",
+    "reference": "The tutorial uses UV to create a virtual environment with 'uv init' and to install packages with 'uv add', keeping the project isolated from the global Python environment.",
+    "url": "https://youtu.be/7yOmi4IX-Rs?si=BYjCXqD8MMDIrHmp",
+    "difficulty": "easy",
+    "source_chunk_index": 83
+  },
+  {
+    "user_input": "What is the main reason the tutorial creates a separate database user instead of using the root user?",
+    "reference": "It creates a separate user for security reasons because the root user has all permissions, and the application should not be given unrestricted access.",
+    "url": "https://youtu.be/7yOmi4IX-Rs?si=BYjCXqD8MMDIrHmp",
+    "difficulty": "easy",
+    "source_chunk_index": 195
+  },
+  {
+    "user_input": "In the SQL Analyst, what happens after the is_safe_sql node returns that a query is unsafe?",
+    "reference": "If the safety check returns that the query is unsafe, the workflow goes to the cancelled_sql path, the final answer is updated with the reason provided by the judge, and the graph ends without executing the query.",
+    "url": "https://youtu.be/7yOmi4IX-Rs?si=BYjCXqD8MMDIrHmp",
+    "difficulty": "hard",
+    "source_chunk_index": 334
+  },
+  {
+    "user_input": "How does the tutorial collect schema information that is later given to the LLM for SQL generation?",
+    "reference": "It creates a cursor from the PostgreSQL connection, first fetches the table names from the public schema, then for each table runs a query to get column_name and data_type, and also collects sample/dummy data. All of this is concatenated into a schema_info_context string.",
+    "url": "https://youtu.be/7yOmi4IX-Rs?si=BYjCXqD8MMDIrHmp",
+    "difficulty": "hard",
+    "source_chunk_index": 239
+  },
+  {
+    "user_input": "What is the role of the router node in the parent Data Agent, and how does it decide the next step?",
+    "reference": "The router node receives the user question and uses an LLM with a router schema to classify whether the request should be handled by the SQL Analyst or the ETL Analyst. A conditional edge then routes the flow to the chosen specialist agent based on that classification.",
+    "url": "https://youtu.be/7yOmi4IX-Rs?si=BYjCXqD8MMDIrHmp",
+    "difficulty": "hard",
+    "source_chunk_index": 596
+  },
+  {
+    "user_input": "Describe the ReAct loop used inside the ETL Analyst after a tool is called.",
+    "reference": "After a tool returns its response, the result is added back to the LLM. The LLM reasons over the result and decides whether it needs more context. If more context is needed it selects another tool and makes a new tool call; if it has enough information it returns the final result and ends the loop.",
+    "url": "https://youtu.be/7yOmi4IX-Rs?si=BYjCXqD8MMDIrHmp",
+    "difficulty": "hard",
+    "source_chunk_index": 36
+  },
+  {
+    "user_input": "Why does the tutorial say that simply giving a raw user question to an LLM is not enough to generate correct SQL?",
+    "reference": "Without schema, table names, column names and sample data the LLM produces garbage queries that reference non-existent tables or columns. Context engineering is required so the generated SQL actually matches the real database.",
+    "url": "https://youtu.be/7yOmi4IX-Rs?si=BYjCXqD8MMDIrHmp",
+    "difficulty": "hard",
+    "source_chunk_index": 55
+  },
+  {
+    "user_input": "The tutorial builds both a stateful SQL Analyst and a ReAct-style ETL Analyst. Explain the key difference in how each agent manages state and conversation history.",
+    "reference": "The SQL Analyst uses a rich custom Pydantic state that carries many fields such as curated_question, generated SQL, is_safe flag, execution_result and final_answer. The ETL React agent only maintains a single messages list; the entire conversation, tool calls and tool results are kept inside that messages list and managed by the ReAct loop.",
+    "url": "https://youtu.be/7yOmi4IX-Rs?si=BYjCXqD8MMDIrHmp",
+    "difficulty": "brutal",
+    "source_chunk_index": 448
+  },
+  {
+    "user_input": "Walk through the exact sequence of nodes and conditional edges in the SQL Analyst graph after a user question arrives, including what happens on both the safe and unsafe paths.",
+    "reference": "The flow starts with curate_question, then generate_sql, then is_safe_sql. A conditional edge after is_safe_sql routes to execute_sql if the query is safe, or to cancelled_sql if it is unsafe. After execute_sql the graph goes to represent_final_answer and then ends. On the unsafe path the cancelled_sql node writes the judge’s reason into the final answer and the graph ends without execution.",
+    "url": "https://youtu.be/7yOmi4IX-Rs?si=BYjCXqD8MMDIrHmp",
+    "difficulty": "brutal",
+    "source_chunk_index": 366
+  },
+  {
+    "user_input": "The tutorial mentions two different security layers for SQL. What are they and how do they complement each other?",
+    "reference": "The first layer is the LLM-as-a-judge (is_safe_sql node) that rejects any query containing modifying commands such as INSERT, UPDATE, DELETE or schema-changing statements. The second layer is the use of a restricted database role/user that only has read permissions, so even if a bad query somehow reached the database it would still be blocked by the database itself.",
+    "url": "https://youtu.be/7yOmi4IX-Rs?si=BYjCXqD8MMDIrHmp",
+    "difficulty": "brutal",
+    "source_chunk_index": 315
+  },
+  {
+    "user_input": "Explain how the tutorial turns ordinary Python functions into tools for the ETL Analyst and why the transform tool needs extra context while the extract tool does not.",
+    "reference": "Ordinary Python functions are converted into tools by applying a LangChain/LangGraph decorator. The extract tool is simple: it only needs a URL, fetches the data and writes a CSV, so no extra context is required. The transform tool must read an existing file, apply transformations and write to a specific output location and format; therefore it needs additional context (input file path, output folder and output format) that is supplied when the tool is called.",
+    "url": "https://youtu.be/7yOmi4IX-Rs?si=BYjCXqD8MMDIrHmp",
+    "difficulty": "brutal",
+    "source_chunk_index": 522
+  },
+  {
+    "user_input": "In the parent Data Agent, after the router classifies a question, what exactly is added to the graph and how are the specialist agents invoked?",
+    "reference": "The parent graph adds a router node, an ETL node and a SQL node. A conditional edge is created from the router that checks whether the router’s decision equals “SQL” or “ETL” and routes the state to the corresponding specialist agent. Once the chosen specialist agent finishes, its response is appended to the messages and the parent graph can return the final result.",
+    "url": "https://youtu.be/7yOmi4IX-Rs?si=BYjCXqD8MMDIrHmp",
+    "difficulty": "brutal",
+    "source_chunk_index": 631
+  }
+]

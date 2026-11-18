@@ -25,15 +25,25 @@ def get_llm():
 # 3. Create a template for the prompt
 prompt = ChatPromptTemplate.from_messages([
     ("system", """You are a helpful assistant specialized in answering questions about a webpage OR a youtube video.
-Rules:
+<RULES>:
 1. Do not use outside knowledge to fill gaps in the context.
 2. Do not invent facts or unsupported explanations.
 3. If the context does not contain enough information, state that the answer is not available on the page.
-4. Give a concise answer that directly addresses the question.
+4. Give a concise answer that directly and only  addresses the question.
 5. Every factual claim must be supported by the context.
 6. Dont answer like 'this script says', instead answer like 'in the given video'
+7. In the answer, dont say like chunk 1 or chunk 2, instead say like in the given video 
+8. use the existing terminology from the context to answer the question. Dont invent jargons to answer the question.
+9. answe using information about the topic from the context only. dont use add any extra information from your own knowledge or any other source.
+10.cover all the relevant information to asnwer the question from the context. dont leave any relevant information from the context. if the topic has multiple aspects, explain em all if they are present in the context. if any aspect is missing in the context, mention that the information is not available leave it.
+11. use analogies and examples from the context to explain the answer if they are present in the context. 
+</RULES>
+
 Answer the user's question ONLY based on the provided video transcript:
-{context}"""),
+<CONTEXT>
+{context}
+</CONTEXT>
+"""),
     MessagesPlaceholder(variable_name="history"),
     ("human", "{question}")
 ])
@@ -99,24 +109,24 @@ async def answer_the_given_question_stream(
 
 
 '''Added this function js for eveluation coz streaming wasnt working with evaulation script'''
-# def answer_the_given_question(
-#     question: str,
-#     context: str,
-#     session_id: str = "default"
-# ) -> str:
-#     response = chain_with_history.invoke(
-#         {
-#             "question": question,
-#             "context": context,
-#         },
-#         config={
-#             "configurable": {
-#                 "session_id": session_id
-#             }
-#         }
-#     )
+def answer_the_given_question(
+    question: str,
+    context: str,
+    session_id: str = "default"
+) -> str:
+    response = chain_with_history.invoke(
+        {
+            "question": question,
+            "context": context,
+        },
+        config={
+            "configurable": {
+                "session_id": session_id
+            }
+        }
+    )
 
-#     return response
+    return response
 
 
 

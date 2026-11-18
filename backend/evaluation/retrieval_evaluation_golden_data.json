@@ -1,0 +1,224 @@
+[
+  {
+    "user_input": "In the described ReAct loop, what happens after a tool returns its response to the agent?",
+    "reference": "The tool response is sent back to the agent. The LLM checks whether it has enough context; if not, it selects a tool and makes another tool call, then reasons over the result.",
+    "url": "https://youtu.be/7yOmi4IX-Rs?si=BYjCXqD8MMDIrHmp",
+    "source_chunk_index": 36
+  },
+  {
+    "user_input": "What check is performed before the example executes a SQL query against the database?",
+    "reference": "A safety-check node determines whether the SQL query is safe. The query is executed against the database only if it passes that check.",
+    "url": "https://youtu.be/7yOmi4IX-Rs?si=BYjCXqD8MMDIrHmp",
+    "source_chunk_index": 63
+  },
+  {
+    "user_input": "In the tutorial, where is the SQL analyst's Pydantic schema file created?",
+    "reference": "The tutorial creates a folder named models and places a file named schema.py inside it for the Pydantic model.",
+    "url": "https://youtu.be/7yOmi4IX-Rs?si=BYjCXqD8MMDIrHmp",
+    "source_chunk_index": 123
+  },
+  {
+    "user_input": "Why does the tutorial create a separate database user instead of connecting as the root user?",
+    "reference": "It creates a separate user for security because the root user has all permissions, whereas the application should not need unrestricted access.",
+    "url": "https://youtu.be/7yOmi4IX-Rs?si=BYjCXqD8MMDIrHmp",
+    "source_chunk_index": 195
+  },
+  {
+    "user_input": "Why are indexes added to the tables in the tutorial's PostgreSQL database?",
+    "reference": "The tutorial adds indexes to improve query performance.",
+    "url": "https://youtu.be/7yOmi4IX-Rs?si=BYjCXqD8MMDIrHmp",
+    "source_chunk_index": 207
+  },
+  {
+    "user_input": "Which database metadata does the tutorial query to obtain column information for a selected table?",
+    "reference": "It queries the schema for column_name and data_type for the selected table.",
+    "url": "https://youtu.be/7yOmi4IX-Rs?si=BYjCXqD8MMDIrHmp",
+    "source_chunk_index": 239
+  },
+  {
+    "user_input": "What alternative do some teams use when they do not want to send real data to an LLM?",
+    "reference": "Some teams create dummy tables or sample data instead of sending the real data.",
+    "url": "https://youtu.be/7yOmi4IX-Rs?si=BYjCXqD8MMDIrHmp",
+    "source_chunk_index": 255
+  },
+  {
+    "user_input": "What restriction does the SQL safety judge apply to the SQL query?",
+    "reference": "The query must be used only for data retrieval and must not modify the database. The prompt specifically mentions avoiding commands such as INSERT, UPDATE, and DELETE, or commands that change database structure.",
+    "url": "https://youtu.be/7yOmi4IX-Rs?si=BYjCXqD8MMDIrHmp",
+    "source_chunk_index": 301
+  },
+  {
+    "user_input": "What additional protection does the tutorial mention besides checking whether a SQL query is safe?",
+    "reference": "It discusses using a database role or user with restricted permissions, rather than allowing unrestricted access, as an additional security measure.",
+    "url": "https://youtu.be/7yOmi4IX-Rs?si=BYjCXqD8MMDIrHmp",
+    "source_chunk_index": 315
+  },
+  {
+    "user_input": "What is the purpose of the conditional edge added after the SQL safety-check node?",
+    "reference": "The conditional edge routes the workflow based on the safety-check result: an approved query can proceed toward execution, while a rejected query follows the cancellation or alternate route.",
+    "url": "https://youtu.be/7yOmi4IX-Rs?si=BYjCXqD8MMDIrHmp",
+    "source_chunk_index": 366
+  },
+  {
+    "user_input": "How does the tutorial describe a ReAct agent's tool-calling process?",
+    "reference": "The LLM receives a tool result, reasons about it, decides whether another tool call is needed, and returns the final result when it has enough information.",
+    "url": "https://youtu.be/7yOmi4IX-Rs?si=BYjCXqD8MMDIrHmp",
+    "source_chunk_index": 443
+  },
+  {
+    "user_input": "Which two specialist agents does the tutorial say have been completed before creating the parent agent?",
+    "reference": "The tutorial says the Python agent and the ETL agent have been completed before moving on to create a parent agent.",
+    "url": "https://youtu.be/7yOmi4IX-Rs?si=BYjCXqD8MMDIrHmp",
+    "source_chunk_index": 594
+  },
+  {
+    "user_input": "According to the course, what is one reason it uses deep learning with large datasets?",
+    "reference": "The course says deep learning can automatically extract features from large datasets, including features that may be difficult to extract manually.",
+    "url": "https://www.youtube.com/watch?v=RAniuQEl10s",
+    "source_chunk_index": 15
+  },
+  {
+    "user_input": "In the course's male/female example, how does one-hot encoding represent the categories?",
+    "reference": "It creates a separate column for each category. The example uses male and female columns with binary values indicating the category.",
+    "url": "https://www.youtube.com/watch?v=RAniuQEl10s",
+    "source_chunk_index": 69
+  },
+  {
+    "user_input": "Which encoding methods does the course mention for high-cardinality categorical features?",
+    "reference": "It mentions target encoding and frequency encoding for high-cardinality categorical features.",
+    "url": "https://www.youtube.com/watch?v=RAniuQEl10s",
+    "source_chunk_index": 83
+  },
+  {
+    "user_input": "What distinguishes simple linear regression from multiple linear regression in the course?",
+    "reference": "Simple regression uses one target variable and one feature, while multiple regression uses one target variable and multiple features.",
+    "url": "https://www.youtube.com/watch?v=RAniuQEl10s",
+    "source_chunk_index": 141
+  },
+  {
+    "user_input": "In the decision-tree example, how is a record with age below 18 classified?",
+    "reference": "The example classifies records with age below 18 directly as low risk, making that condition a leaf node.",
+    "url": "https://www.youtube.com/watch?v=RAniuQEl10s",
+    "source_chunk_index": 250
+  },
+  {
+    "user_input": "Why does the course say pruning can help a decision tree avoid overfitting?",
+    "reference": "A tree can overfit by learning noise and irrelevant details in the training data. The course identifies pruning as a way to address this overfitting.",
+    "url": "https://www.youtube.com/watch?v=RAniuQEl10s",
+    "source_chunk_index": 269
+  },
+  {
+    "user_input": "How does the course explain high entropy in a dataset?",
+    "reference": "It describes entropy as a measure of messiness or uncertainty. High entropy means high uncertainty, while low entropy means lower uncertainty.",
+    "url": "https://www.youtube.com/watch?v=RAniuQEl10s",
+    "source_chunk_index": 274
+  },
+  {
+    "user_input": "In the K-nearest-neighbors example, how many neighbors are selected when K is set to four?",
+    "reference": "Four nearest data points are selected as the query point's neighbors.",
+    "url": "https://www.youtube.com/watch?v=RAniuQEl10s",
+    "source_chunk_index": 326
+  },
+  {
+    "user_input": "According to the course, what do high variance and high bias indicate?",
+    "reference": "High variance indicates overfitting, while high bias indicates underfitting.",
+    "url": "https://www.youtube.com/watch?v=RAniuQEl10s",
+    "source_chunk_index": 389
+  },
+  {
+    "user_input": "How does divisive hierarchical clustering begin, according to the course?",
+    "reference": "It uses a top-down approach: all observations begin in one cluster, which is then split into smaller clusters based on similarities.",
+    "url": "https://www.youtube.com/watch?v=RAniuQEl10s",
+    "source_chunk_index": 468
+  },
+  {
+    "user_input": "When does the K-means process stop updating its centroids in the described example?",
+    "reference": "The process stops when the centroids stabilize and the minimum inertia is reached, or when the maximum iteration limit is reached.",
+    "url": "https://www.youtube.com/watch?v=RAniuQEl10s",
+    "source_chunk_index": 487
+  },
+  {
+    "user_input": "What does the silhouette score measure, and what is its stated range in the course?",
+    "reference": "It measures how similar a point is to its own cluster compared with other clusters. The course gives a range from -1 to 1 and says a higher score is better.",
+    "url": "https://www.youtube.com/watch?v=RAniuQEl10s",
+    "source_chunk_index": 488
+  },
+  {
+    "user_input": "What task is the neural network being built to perform in the explainer?",
+    "reference": "The network is being built to recognize handwritten digits.",
+    "url": "https://www.youtube.com/watch?v=aircAruvnKk",
+    "source_chunk_index": 4
+  },
+  {
+    "user_input": "How many input neurons are used for a 28-by-28 grayscale image, and what does each input neuron represent?",
+    "reference": "There are 784 input neurons, one for each pixel. Each neuron holds a value representing that pixel's grayscale value.",
+    "url": "https://www.youtube.com/watch?v=aircAruvnKk",
+    "source_chunk_index": 7
+  },
+  {
+    "user_input": "How does the network choose which digit an input image represents?",
+    "reference": "The network chooses the digit corresponding to the brightest neuron in the output layer.",
+    "url": "https://www.youtube.com/watch?v=aircAruvnKk",
+    "source_chunk_index": 13
+  },
+  {
+    "user_input": "What progression of visual features does the explainer hope the network's layers can learn?",
+    "reference": "The hoped-for progression is to combine pixels into edges, edges into patterns, and patterns into digits.",
+    "url": "https://www.youtube.com/watch?v=aircAruvnKk",
+    "source_chunk_index": 21
+  },
+  {
+    "user_input": "What calculation is performed using the activations from one layer and the connection weights?",
+    "reference": "The activations from the previous layer are multiplied by their connection weights and combined into a weighted sum.",
+    "url": "https://www.youtube.com/watch?v=aircAruvnKk",
+    "source_chunk_index": 23
+  },
+  {
+    "user_input": "What does the sigmoid function do to the weighted sum in the neural-network example?",
+    "reference": "It maps the weighted sum to a value between zero and one. Very negative inputs approach zero and positive inputs approach one.",
+    "url": "https://www.youtube.com/watch?v=aircAruvnKk",
+    "source_chunk_index": 26
+  },
+  {
+    "user_input": "What is the role of the bias in the neuron's calculation?",
+    "reference": "The bias is an additional number added to the weighted sum before the sigmoid function. It can shift the threshold at which the neuron becomes active.",
+    "url": "https://www.youtube.com/watch?v=aircAruvnKk",
+    "source_chunk_index": 27
+  },
+  {
+    "user_input": "Approximately how many weights and biases does the example network contain?",
+    "reference": "The explainer says the network has almost exactly 13,000 weights and biases.",
+    "url": "https://www.youtube.com/watch?v=aircAruvnKk",
+    "source_chunk_index": 30
+  },
+  {
+    "user_input": "Which activation function does the discussion say is easier to train than sigmoid in many modern networks?",
+    "reference": "The discussion identifies ReLU, or rectified linear unit, as easier to train than sigmoid.",
+    "url": "https://www.youtube.com/watch?v=aircAruvnKk",
+    "source_chunk_index": 43
+  },
+  {
+    "user_input": "What kind of feature might a neuron in the second-to-last layer detect?",
+    "reference": "It might detect a subcomponent such as a loop near the top of a digit, which can then help the output layer identify the digit.",
+    "url": "https://www.youtube.com/watch?v=aircAruvnKk",
+    "source_chunk_index": 15
+  },
+  {
+    "user_input": "How does the lesson simplify the expression 13a + 4(a + 9)?",
+    "reference": "It distributes 4 to get 13a + 4a + 36, then combines the like terms 13a and 4a to get 17a + 36.",
+    "url": "https://www.youtube.com/watch?v=1MmhAq-XVN0",
+    "source_chunk_index": 0
+  },
+  {
+    "user_input": "What simplified expression does the lesson obtain from 5(x^2 - 3) + 10 - 4x?",
+    "reference": "The simplified expression is 5x^2 - 4x - 5.",
+    "url": "https://www.youtube.com/watch?v=1MmhAq-XVN0",
+    "source_chunk_index": 2
+  },
+  {
+    "user_input": "How does the lesson simplify 7(g + 3h) + 4(2g - 6h)?",
+    "reference": "It distributes the factors to get 7g + 21h + 8g - 24h, then combines like terms to obtain 15g - 3h.",
+    "url": "https://www.youtube.com/watch?v=1MmhAq-XVN0",
+    "source_chunk_index": 4
+  }
+]

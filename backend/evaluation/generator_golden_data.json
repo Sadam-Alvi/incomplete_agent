@@ -1,0 +1,242 @@
+[
+  {
+    "question": "What is the purpose of the is_safe_sql node and how does the LLM-as-a-judge work?",
+    "ground_truth": "The is_safe_sql node uses an LLM-as-a-judge to decide whether a generated SQL query is safe. The judge is instructed that the query must only be used for data retrieval and must not contain any modifying commands such as INSERT, UPDATE, DELETE or any command that changes the database structure.",
+    "golden_contexts": [
+      "um because if I just provide the user question, it can actually perform something. So we do not even need to feed user question which is a kind of loophole in itself because in the prompt itself user can just divert the LLM's preference. So simply say um your task to determine whether SQL query is safe or not. The SQL query should only be used for data retrieval and should not modify the database in any way. Neither the SQL query nor the prompt should contain any SQL commands that can modify the database such as insert, update, delete or any other commands that can change the structure of",
+      "to create one node which will check if the query is safe or not. Because there can be so many you can say things that we can just do inside the query. So we will simply say um safe or not. Right? If it is safe then it will run against this database. Oh yes. Then it will run this against this database. Make sense?",
+      "special LLM. Okay, let's try to do it. So now let's talk about how we can just create or use LLM as a judge and this is one of the most important concept that we just use while building any agentic solution. So let's bring our LLM. Let's use this one. So let's say this is our LLM and we can use obviously any model.",
+      "This is the LLM that we were creating before as well. Now what is so special within this here I would need to attach my model basically the you can say the base model that I have just created. Cool. And I would need to first of all import it. It's called Jud schema. And I cannot directly attach this J schema with my model. I would need to use with structured output.",
+      "Right? So here we will not run anything here. We will simply end the loop or basically end the agent. I hope it makes sense. And now when we just want to end it, you tell me do we just need to end it or we also need to get the answer why it was ended. Obviously we need the answer why it was ended.",
+      "user cannot even manipulate the model from the um you can say from the prompt side. That is again one kind of safe side. Second thing a lot of people will say um we can even create one role which only reads the data from the database and that should do our work.",
+      "Perfect. And here I can just bring the comments. So I'll simply say comments equals state dot comments. And I can return um the final response because I would need to update the final response. So I can say state dot final answer is generated SQL query was deemed unsafe to execute. The reason provided by the judge is this comments.",
+      "here let me just create the llm object and I will say llm judge equals to this. Perfect. And I think it has already read my previous file. So very good to save our time. So I hope it is clear. We are simply doing the same stuff.",
+      "print perfect and here is the prompt cool and now obviously I would need to just provide the query as well. So let's try to have the space for query as well and I can say secure query. Okay. And I can just add the query at the end.",
+      "Your response should be in the following format. We do not need to provide the format because it all it already has the format. So I will just skip it. I will say here is the query SQL query to value it. Perfect."
+    ]
+  },
+  {
+    "question": "How is the database schema information collected and provided as context to the SQL generation node?",
+    "ground_truth": "A PostgreSQL cursor is used to first fetch all table names from the public schema, then for each table the column names and data types are retrieved. Sample data is also collected. Everything is concatenated into a single schema_info_context string that is later injected into the SQL generation prompt.",
+    "golden_contexts": [
+      "one um connection equals selfconnection because I just want to use connection as a variable instead of again again again and again writing self dot connection cell connection so then I will create a cursor cursor is the object that we get with the postgrace connection and with the help of which we can run the queries",
+      "name is the very first object whenever we run anything. Cool. Very good. So I will simply say table name equals to this one. And now this will become my schema info equals schema info context table name. And this is the one. What just happened? Schema info context which literally had this database schema, right?",
+      "just discussing it in detail. Do not worry. You have the schema and you have let's say tables within that schema. Make sense? And in our case, we have already seen the schema is public and we have five tables. Cool. So, first of all, I would need to get the table names from the schema.",
+      "as well, it has sample data as well. Wow. Wow. Wow. Wow. Now just for those professional people who are like pro developers, they will say why do we need to send the sample data? So in the industry, it depends. If you do not want to send the real data, the sample data, some teams also create a kind of dummy tables",
+      "hope it is simple. Very good. So now I will simply say schema info context plus equals table. So what I did schema info context equals schema info context plus this one. I hope it makes sense. But the thing is when I just write this thing just the tables.",
+      "Now I will run one more query. It's called cursor.execute select column name data type from the exact same schema. Wow. Same thing. Same thing. See, and I can even run this query just",
+      "Then I would need to have demo data or dummy data. right dummy data so that my LLM can write better queries because when how how you write the queries obviously you",
+      "simply say schema info equals details. And this is the these are the details that I just want to find. Okay, for the public schema. Now I have the option available like which schema I want to use.",
+      "I can even create this schema variable in my state. But in my case, I know that I have the public schema. But if you just want to make it dynamic, you can just add one key in the schema as well",
+      "So this is everything. Now I would need to just write one prompt and this will be like a very detailed"
+    ]
+  },
+  {
+    "question": "Explain the overall architecture of the Data Agent and how the router decides between SQL Analyst and ETL Analyst.",
+    "ground_truth": "The parent Data Agent contains a router node that classifies the incoming user question. Analytical questions that need to query the existing database are routed to the SQL Analyst. Questions that involve extracting data from APIs, transforming data, or saving files are routed to the ETL (React) Analyst.",
+    "golden_contexts": [
+      "Okay, one router node. And what this router node will do? Router node will decide that whether any query which is being asked by these um high technical people, business stakeholders like this whether this query should be tackled by our SQL analyst or our Python or basically ETL analyst because that depends on the nature of the question.",
+      "Cool. And here obviously I would just need to pass the schema. And here the schema will be um router schema. Uh let me just import it from here. Router schema. Cool.",
+      "related to the literal values I have provided. Let's test. Let's say print lm router dot invoke I want to extract data from an API and want to save it as a CSV. Simple. I want to perform this thing. Okay, let's see what do we get. Ideally, I should get ETL in return.",
+      "know SQL is very important. So what I am going to do I will take the user query. Let's say user says I want to find sales for this month. Okay, let's say anything. You can literally expect anything from the business stakeholder and that too in the layman language",
+      "let's Okay, this time this user says I want to extract extract the data from API and I want to transform it right the person can ask this thing right so for that particular task we have the second subdata agent which is your react agent",
+      "Answer equals to ETL. Perfect. Comments equals to user. And this is working fine. So, I will be using this llm router. Cool. Very good. Now, let's try to create our graph. data agent graph",
+      "we need to make it autonomous. We need to make it fully autonomous that you will simply send the query and our data",
+      "Now our agentic AI solution should be smart enough to automatically divert or basically deroute this query according to the nature of the query. I know that",
+      "the state graph. Now let's simply say data agent graph dot add node. Uh yeah router node is good. Yeah router node and router node. And after that we have data agent ETL node. Then SQL node.",
+      "Then we need to add edges. dot add edge. Perfect. Now we need to add a conditional edge. So I'll simply say df router edge state is this one. Perfect. Is equals to SQL and ETL."
+    ]
+  },
+  {
+    "question": "How does the React / tool-calling agent work inside the ETL Analyst?",
+    "ground_truth": "The ETL Analyst is implemented as a classic ReAct agent. The LLM decides which tool to call, the tool node executes the tool, the result is appended to the message history, and the loop continues until the LLM decides it has enough information to produce the final answer.",
+    "golden_contexts": [
+      "simply go to this toolkit and I can just make the tool call. Simple. Now, what will happen? This tool will generate the response and this response will go back to this particular agent. Okay. Now LLM will say the response that is generated by the toolkit is enough or do I need more context? If I need more context, it will again go to this toolkit, search for the right tools and then make the tool call, get the response, then check, reason it, do I have everything? If not, again act. So it is called react loop.",
+      "back and it will add that response back in my LLM response and LLM then execute it then LLM reason it and then it will act it. Do I need to make more tool calls or I am good? If I am good then obviously I will simply return the result back. Simple. I hope it makes sense. This is a structure. This is called react agent or you can say tool calling agent.",
+      "dismantle it. So, what will happen? This agent is just the agent that you have built. But under the hood, this will be one LLM. Cool. And now this LLM has the access to these tools. Okay, make sense? Perfect. Now, now LLM has access to these tools. That means LLM knows that I can use these tools.",
+      "then add node one more tool node. So this is done. Now here comes the edge. We know that we have the edges. So ETL analyst dot add edge. The very first is start then lm node. This is fine. This is easy. But now we would need to create the conditional edge.",
+      "If we have any information or basically if we have any tool call any tool call then we simply need to go to tool node otherwise simply go to end.",
+      "because LM just know just wants to know like which tool call was made. But it is like good thing if you just use the tool call. Okay. So let's say tool call ID equals tool call of ID because we have ID here.",
+      "Now once we have all of the things available we can append this particular state which is this one tools result into our main list main list. Okay like after coming out of this loop because we can have multiple tool calls.",
+      "Here yes you do not need to maintain the state but here you need to make sure that you have all of the things all of the things here the best thing is um you do not need to maintain the state but but but",
+      "LLM never makes these tool calls or really yes never. We build that particular structure. Okay, we build it. So this user will obviously go to this LLM. Okay, under the hood. So, LLM will say I want to use let's say extract tool simple.",
+      "working fine. Absolutely amazing. Okay. So this function is also good. Now we are good to directly jump on to our agent which is ETL analyst."
+    ]
+  },
+  {
+    "question": "What is the role of Pydantic BaseModel schemas in this LangGraph project?",
+    "ground_truth": "Pydantic BaseModel schemas define the structure of the state that flows through the graph. They provide type safety and validation for fields such as messages, curated_question, generated SQL, safety flags, route decisions, and final answers.",
+    "golden_contexts": [
+      "this variable of this type this variable of this type and that's it. Cool. So let's try to create that thing. Okay. So we are here SQL analyst. Perfect. So here how we can just create that thing. So I can even create one folder called models and within that I will create one file and this will be called as schema py because this is a pyic model.",
+      "you can confirm like this is the virtual moment that you are using cool these are this is like simple thing But still, so now I will simply say UV add py. So this is already added. How? Because it might have added through lang chain module. So it add some dependencies as well. So in order to use that thing, I need to import from pientic import base model and feed.",
+      "These are the two things that I would need. So I will simply create my class. I will simply say um agent um state. Okay, agent state. Agent state means um this is the state that I'm just creating or let's say agent schema. This",
+      "variable as list of let's say string anything right list of string or anything let's say list but if you provide it here and if you simply provide messages as string it will not work it will say bro you just said that messages is a list why and how can you just provide me the string I will not take it",
+      "but this thing is possible with type that is Why like typical is good but it adds some kind of um you can say risk with your state. So if you do not want any kind of risk pentic is the go-to way for your agents. Okay. And I like pyic",
+      "always create the utils function. or basically util class. So we would need to create some utilities obviously and before that we would need to create or basically set the schema for our agent. In this agent the schema will be like very straightforward. Here we can simply create a class called let's say class ETL agent schema and let's say base model.",
+      "And because this is a react agent we do not need to carry any kind of special state. We just need to carry only one key which is messages. And here we can simply say messages list of messages processed by the ETL agent.",
+      "want to fetch it, we have to just use dot model dump model dump like this. Now it will be just be a dictionary route response dictionary. Cool. Very good.",
+      "So now that means we'll be having that particular thing right and I think I should just perform one more thing which is my schema itself because if you would see currently our schema doesn't have any key which will hold any kind of flag.",
+      "I can simply say route route response. Okay. And here I can have string because we do not need anything. Perfect route response because we will just update this thing as well."
+    ]
+  },
+  {
+    "question": "How is the SQL Analyst graph built with nodes and conditional edges?",
+    "ground_truth": "The SQL Analyst graph contains nodes for curating the question, generating SQL, checking safety, executing the query, cancelling unsafe queries, and generating the final natural language answer. A conditional edge after the safety check routes to either execute_sql or cancelled_sql.",
+    "golden_contexts": [
+      "conditional edge or edges I think. Yeah add conditional edges. So here it will simply say okay I will simply start this edge. But what is the starting point? The starting point is this one. Then you need to run this function is save SQL edge. Then this will automatically create the roots. Automatically create the roots from that particular node.",
+      "more edges from execute SQL. It will go to represent final answer obviously. And if the answer is no then it will go to SQL agent graph from cancelled SQL as well because see once it is returning is save SQL edge right if the answer is cancelled SQL if the answer is cancelled SQL obviously we need to end it.",
+      "Oh, and if the answer is execute SQL then then it will go to represent final answer and then at the end after final answer simply end the graph. Okay, that's how we can just work.",
+      "graph with this particular state. Okay. So now we will simply define the nodes and let me just add a very nice you can say um graph building. Cool. So this is my initial uh initialization and then I can say nodes",
+      "and with the nodes you just need to initiate or you can say create an object for each function. Okay. So let's say SQL agent graph dot add node. And here you just need to make sure that you are using the exact name for your nodes.",
+      "It is not mandatory. It is not a rule but it makes sure your debugging is smooth whenever you want to debug anything. Okay. So curate question will get the will get the curate question.",
+      "these conditions which makes more sense obviously. I hope it makes sense. So for now we'll simply comment it out because it is not required. Simple. Very good. So our graph is done. Now we need to compile this graph.",
+      "compile the graph and here I can say SQL analyst equals um SQL analyst graph dot compile. This will make sure our graph is compiled. That's it. What is compile? Compile is compile. It will simply compile the graph.",
+      "Right? Perfect. So execute is also done. Now what I want to do I just need to send the question the result to LLM just to summarize everything so that it can represent it better. Okay. So let's create this final node. I will simply say representation node.",
+      "Perfect. So I will say represent final answer. This is my state. And I would need two things. First of all execution result and curated question."
+    ]
+  },
+  {
+    "question": "What tools are created for the ETL Analyst and how do extract and transform work?",
+    "ground_truth": "The ETL Analyst has two main tools: an extract tool that fetches data from an API and saves it as CSV, and a transform_load tool that reads the CSV, uses context to generate pandas transformation code, and writes the transformed output.",
+    "golden_contexts": [
+      "your tools like you will just hand over these tools to your agent. Okay. Okay. Makes sense. So now first thing first is I would need to create the class okay and we can just call it as let's say um ETL class or anything else like you it's up to you",
+      "we will be creating functions first of all for extract let me first of all create the class ETL tools and here for init let's say nothing because for now we do not have anything to initialize or to construct let's say def and I want to say extract",
+      "let me just try to run this URL now. Now let's see if we get it or not. H let's see. So so so is it working or not? Oh, I think it is done. Let me just check. Um extracted data. Perfect. So now I can see all of the Pokémons all of the 2021 Pokémons",
+      "So that means this function is able to extract the data and load the data into the CSV format. Right? You can even load it in any formula park and all. And we are good with CSV. So that is fine. So our extract and load function is ready.",
+      "Now we need to create the second function which will be for transform and out. And this function will be like a little bit complex because just think about it you here first of all you extracted the data",
+      "whenever we extract the data we do not perform anything we simply fetch the data using our client and that's it. But when we want to transform our data we need to do a lot more things right.",
+      "So here instead of just creating the direct function to transform the data we would first need to create the function to provide the context. Why? Because see in the SQL in case of SQL when we were just required to generate the code",
+      "here this will become a tool. Oh really? Yes. Now this is converted into tool. That is so easy to convert a function into a tool using langen tools. So easy simple. Simply write anything in your Python function and convert it into a tool like this using a decorator.",
+      "Wow. Yes. Wow. So, first tool is created. Very good. And in this tool, we are actually doing nothing fancy and there's no LLM required here as well. So, it's like one of the simplest ones. Second one is complex.",
+      "um transform. Simple. Cool. Now when I will be just calling this function which is your let's say top three rows or you can say context as well. I will simply say tools.transform transform load context obviously and here I would need to pass input file path output folder and output format"
+    ]
+  },
+  {
+    "question": "Why is context engineering important when generating SQL queries with an LLM?",
+    "ground_truth": "Without proper context (schema, table names, column names, data types and sample data), the LLM generates incorrect SQL that references non-existent tables or columns. Context engineering supplies the necessary metadata so the generated query is actually executable on the target database.",
+    "golden_contexts": [
+      "So context engineering is very important in SQL. Context engineering is very very easy because just tell me one thing if I just provide this context like this. Let's say um I want to refresh this thing. If I say I want to find total number of orders we got last month and if I just uh let's say generate SQL query",
+      "and if I say generate this query but I also provide some context my table name is this okay my um schema name is this blah blah blah and my column names are this and blah blah blah. So many things and column data type as well obviously because schema",
+      "something select count from as total orders from orders where ced you will say wow our agent is ready. See we can just send this question to our LLM and LLM will generate the query. We have built the agent. Yes we are AI proof.",
+      "Bro, just tell me one thing. Do you have orders table? No. Do you have this column created at? No. Do you have current date or anything? Maybe. I don't know. So that means this query is literally garbage. Why? Because this query will not work on one database",
+      "because this LLM does not have any kind of context. That is why context",
+      "doing literally amazing work with that data. But they need SQL query. So now how I can just generate the query or let's say how my agent can generate the query using that particular garbage prompt. Why did I say garbage prompt?",
+      "You cannot expect from a user to write high-end most beautiful prompts in the world. No, they will literally write garbage. But Anchlama, there's a rule like garbage in, garbage out.",
+      "get the SQL query in return wow clapping but in order to generate the queries which will be used by the stakeholders need to be first of all assessed and it should obviously pass some checks because we do not afford got any kind of safety issues with our queries",
+      "and so many other things and obviously context is the major thing. Okay. And in this particular SQL um agent um we have like multiple options as we have um seen like what are the options available for us in order to build any agent.",
+      "It can be autonomous, it can be tool calling, it can be workflow, it can be stateful"
+    ]
+  },
+  {
+    "question": "How is the curated question node implemented and why is it needed?",
+    "ground_truth": "The curated_question node takes the raw user question and rewrites it into a cleaner and more precise version. This cleaned version is stored in the state and later used in the SQL generation prompt and the final answer representation node.",
+    "golden_contexts": [
+      "state for this as well. I will say curated question right and this will be of string type and the field will be curated question to the to be answered by the agent or I can say ced question um of simply ced question simple curated user question make sense",
+      "because by default it will be empty. So I'll simply say um response equals and state dot curated question or question uh quiz. Yeah. So let's say curated quiz equals response. I hope it makes sense. Cool. And I can just return the state.",
+      "Why state? Because we need to return everything. Because it is a rule in langraph. If I just return a specific thing. Let's say if I just write state dot curated question. We can do this thing. It's not wrong. But it will not update other values.",
+      "makes sense. Very good. So now what we going to do? We going to finally create our node. Remember our node. So we will be just creating our node using this particular function. Okay. Very good. So let's go to our SQL analyst.",
+      "See whenever you want to create the agents, it takes so much of efforts. It's not very simple. It it is so easy to say hey give the prompt to LLM. LLM will generate the query and see AI proof I know AI bro.",
+      "So let's say this is my prompt query context. Okay this is my node. In this node we are first of all um curating the question which is this one like it is",
+      "history directly within that message. And that is good. Again, it works. Now the second thing is I want basically the simply go with architecture and here is architecture. Here I want this query is done in the messages. I would need curated query, right? curated question basically.",
+      "So this curated question should be saved somewhere obviously. So I can simply create one state for this as well.",
+      "I will simply say um response equals and state dot curated question",
+      "Cool. And I can just return the state. Why state? Because we need to return everything."
+    ]
+  },
+  {
+    "question": "How does the project handle different model levels (low, medium, high) and temperature settings?",
+    "ground_truth": "A utility function called pick_llm selects different models based on the required intelligence level (low, medium or high). Temperature is set to 0 for coding and SQL generation tasks to make the output more deterministic and less creative.",
+    "golden_contexts": [
+      "temperature equals to zero. When you increase the temperature let's say to one, it can even pick the token token with the lower um you can say probabilities. That's how it works. Okay. If you do not want to play around this creativity thing, simply keep the temperature zero which is um you can say recommended when you are performing some coding level things.",
+      "we have let's say um lf medium then we can simply go with not luna this will be terra perfect and else um yeah let's keep high and let's not go with claude we will simply go with GPT 5.6 six",
+      "and then so these are my three things cool very good and perfect and we can simply say else I'll raise value error and that this model does not exist and it will simply return the llm object that's how it will work",
+      "I think medium is enough because Terra model is actually very good. Makes sense. So I will simply pick medium. Now I will simply say generated SQL query equals to llm.t invoke prompt.",
+      "Pick lm low. I think low model should be good. we do not need to actually perform um I would say medium at least because it will take the decision and it would assess the query. So I would need at least some high knowledge within the code as well.",
+      "Okay. So pick LLM will be this. Now this LLM is created right. This is the LLM that we were creating before as well.",
+      "Perfect. And we can even test it we can even call this function right now so let's say I want to create the object lm object equals um pick lm and I want to let's say use um low Perfect.",
+      "Then we if we have let's say um lf medium then we can simply go with not luna this will be terra",
+      "perfect and else um yeah let's keep high",
+      "Cool. Very good. This way we have made sure that okay our agent can"
+    ]
+  },
+  {
+    "question": "How is the PostgreSQL connection established and how are credentials handled?",
+    "ground_truth": "Database credentials (host, port, user, password, database name) are stored in a .env file and loaded using python-dotenv. The psycopg2 library is used to create the connection and cursor. Hardcoding credentials is avoided.",
+    "golden_contexts": [
+      "connection details equals let's say host is this one this one this one and obviously it is not available in state so it is available in our env file I'll simply say host and then OS dot environ then host perfect and port then user then password and database name perfect these are the five things",
+      "host and then username will be postgrace password will be your pass password but in my case it is postgrace but and I just forgot to add s so now it is this one. Okay cool. So these are the four variables I want to use",
+      "and I will simply go to my feed DB and here I will import um from env load env so that I can just create those environment variables. Now I can just use those environment variables instead of like this.",
+      "Let's say OS dot get environment or you can also use environ and then you can simply provide the key same way OS dot environ then port and here perfect. So this way you do not need to hardcode anything",
+      "variable OpenAI API key. Okay, this will be my key for this project. Obviously, I will just delete it after this. So, this will be my key. Why do we create this particular key? Because we do not need to hardcode any kind of sensitive information like API key in our code. We always go with ENV file.",
+      "I hope it makes sense. Very good. So, this is all about that we need to just have before actually getting started.",
+      "of like this. Let's say OS dot get environment or you can also use environ",
+      "and then you can simply provide the key same way OS dot environ then port and here perfect.",
+      "So this way you do not need to hardcode anything and if port is not no bro we have port.",
+      "Very good. We have everything to just configure this database"
+    ]
+  },
+  {
+    "question": "What is the purpose of the final representation node in the SQL Analyst?",
+    "ground_truth": "After the SQL query is executed, the representation node takes the curated question and the execution result and asks an LLM to produce a clear, natural-language final answer that is easy for the user to understand.",
+    "golden_contexts": [
+      "Right? Perfect. So execute is also done. Now what I want to do I just need to send the question the result to LLM just to summarize everything so that it can represent it better. Okay. So let's create this final node. I will simply say representation node.",
+      "Perfect. So I will say represent final answer. This is my state. And I would need two things. First of all execution result and curated question. Right? And then I can just create the object with um not medium I would say low because I do not need any kind of high intellect for this thing.",
+      "this prompt I think is good. Um, if the execution result is empty or does not clear a question explain. Okay, I think this is good. So, here's execution result. Here's a user's original question. Perfect.",
+      "So let's try to simply send this thing to our LLM and in return we will get obviously the answer right lm response",
+      "here if it would be only content but because the final answer this one this particular you can say response that we'll be just getting let me just write llm or let's say this is my prompt um prompt and then let's say llm.invoke final answer.",
+      "Perfect. So here if I just use content then it makes sense I can just perform this thing. If I'm not using dot content here then I do not need to write AI message because it is already AI message.",
+      "So I can literally write final message but yes I won't need to add a list because we always use list with the messages. Cool. And we can simply say return state. This is my LLM node.",
+      "I hope it makes sense. This was simple. This was simple. The main thing that you need to learn here is how to create a tool node because tool node is fancy.",
+      "And you know what it is not fancy like it is a little bit just complex but it is very simple.",
+      "First of all, we need to create a two node with some context. Let's try to create that."
+    ]
+  },
+  {
+    "question": "Why does the project use UV instead of regular pip?",
+    "ground_truth": "UV is used because it is significantly faster than pip. The project creates a virtual environment with 'uv init' and installs packages with 'uv add' to keep dependencies isolated from the global Python environment.",
+    "golden_contexts": [
+      "of the projects or I can say in most of the new projects. So we use uv. So you can also install uv like this. In my case it is already installed. In your case it will be installed right away. Cool. Very good. You can also check UV - version and my UV version is 0.9.11.",
+      "case it is totally empty and the folder name is data agent because I have picked that name. You can just pick any name. Cool. Very good. So I think our setup is done. Now we simply need to open the terminal.",
+      "Now we need to create a virtual environment in Python because whenever we create any um project in Python we simply create the virtual environment because we do not use a global Python environment. So in order to create that simply say UV in it first of all it will create some um that boiler plate files",
+      "Cool. Very good. You can also check UV - version and my UV version is 0.9.11. Cool.",
+      "Now we need to create a virtual environment in Python because whenever we create any um project in Python we simply create the virtual environment because we do not use a global Python environment.",
+      "So in order to create that simply say UV in it first of all it will create some um that boiler plate files",
+      "you can also install uv like this. In my case it is already installed. In your case it will be installed right away.",
+      "Cool. Very good.",
+      "So now I will simply say UV add py. So this is already added.",
+      "How? Because it might have added through lang chain module. So it add some dependencies as well."
+    ]
+  },
+  {
+    "question": "What is the overall goal of the Data Agent project?",
+    "ground_truth": "The project aims to build an agentic AI system that automates the typical work of a junior data professional: taking natural language requests from business users, deciding whether to run SQL or perform ETL, generating safe queries, executing them, and returning clean results.",
+    "golden_contexts": [
+      "that were really annoying for any data professional especially for like queries like let's say a user is saying that hey could you please um fetch this data for me could you please run this SQL query for me and blah blah blah and just send the CSV file to me these are the roles obviously like these are the things that are obviously aligned more on the junior role side",
+      "so obviously they would understand this um better but let's say you are now allocated to build a solution to automate this thing bro because obviously AI is here. So what we going to do we going to automate this entire thing that a junior data professional does.",
+      "What are the two most important thing that a junior data professional does Python and SQL let's talk about SQL first of all because I know SQL is very important.",
+      "So what I am going to do I will take the user query. Let's say user says I want to find sales for this month. Okay, let's say anything. You can literally expect anything from the business stakeholder and that too in the layman language",
+      "resources, everything is provided for free with this video. That means if you have decided to upskill yourself in the world of aentic AI then this project video is the best solution available for you because here you will learn actually everything by doing and building it",
+      "langraph, databases, context engineering and much more. This project is built for beginners. That means if you just have basic Python understanding, you can easily follow along and learn all of the concepts.",
+      "And the best thing all of the things are explained using amazing doodles and visualizations so that you can easily grasp everything.",
+      "And yes, yes, all of the notes, code files, resources, everything is provided for free with this video.",
+      "So what's up? What's up? What's up? Happy Sunday. On this Sunday, we are going to create an amazing agentic AI solution aka data agent.",
+      "and obviously if you just want to support this guy simply hit the subscribe button and hype button and let's get started with this amazing aentic AI project tutorial."
+    ]
+  },
+  {
+    "question": "How is chat history handled differently in the SQL Analyst versus the ETL React agent?",
+    "ground_truth": "The SQL Analyst uses a rich custom state that includes many fields (curated_question, generated_sql, is_safe, execution_result, etc.). The ETL React agent only maintains a simple list of messages because the ReAct loop manages the entire conversation through tool calls and message history.",
+    "golden_contexts": [
+      "we do not need to carry any kind of special state. We just need to carry only one key which is messages. And here we can simply say messages list of messages processed by the ETL agent. Make sense? That is it. Yeah, we just need this one single key and we are not worrying about anything else.",
+      "because this is coming from the AI side. And we would need to import this thing. So let me just add it here at the top. The same way we imported human message. Cool. Very good. So our state is also changed.",
+      "And I think we would also need to update the state in the cancelled query because that is also one of the messages state dot messages. Perfect. So our all of the chat is also maintained.",
+      "Now you can ask me like an Lamba do we need to pass the chat history as well whenever we are talking to this particular agent like this entire agent? Ideally yes because see",
+      "history directly within that message. And that is good. Again, it works. Now the second thing is I want basically the simply go with architecture and here is architecture. Here I want this query is done in the messages.",
+      "I would need curated query, right? curated question basically. So this curated question should be saved somewhere obviously.",
+      "Here yes you do not need to maintain the state but here you need to make sure that you have all of the things all of the things",
+      "back and it will add that response back in my LLM response and LLM then execute it then LLM reason it and then it will act it.",
+      "Do I need to make more tool calls or I am good? If I am good then obviously I will simply return the result back.",
+      "This is a structure. This is called react agent or you can say tool calling agent."
+    ]
+  }
+]

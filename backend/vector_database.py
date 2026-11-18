@@ -11,7 +11,7 @@ def get_pinecone_index():
     return pc.Index("webby-chat")
 
 
-
+''' Using Pinecone as a vector database to store and retrieve chunks of text data. The `store_chunks` function takes a URL and a list of text chunks, generates unique IDs for each chunk, and uploads them to the Pinecone index in batches. The `retrieve_chunks` function allows searching for relevant chunks based on a question, returning the top K results filtered by the specified URL. The `video_chunks_exist` function checks if any chunks exist for a given URL in the Pinecone index. we're using pince code because it is a vector database that allows us to store and retrieve chunks of text data efficiently. It provides a simple API for upserting and searching documents, making it easy to integrate into our application. Additionally, Pinecone's support for embeddings allows us to perform semantic searches, which is useful for retrieving relevant chunks based on the meaning of the text rather than just keyword matching. Overall, using Pinecone helps us manage and query large amounts of text data effectively.'''
 def store_chunks(url: str, chunks: list[str]):
     records = []
 
