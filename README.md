@@ -40,7 +40,7 @@ incomplete_agent/
 │   ├── answer_question.py
 │   ├── vector_database.py
 │   ├── youtube_transcript.py
-│   ├── .env.example (if present in your local checkout)
+│   ├── 
 │   └── evaluation/
 │       ├── evals.py
 │       ├── ragas_results.csv
